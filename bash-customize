@@ -18,6 +18,8 @@ alias lsp='ps -aux | grep -Z --label="\"ps -aux\" output line "'
 alias grep='grep -Hn --color'
 alias egrep='grep -e'
 
+alias mc="mc --nosubshell"
+
 ###############################################################################################################################################################
 ######   Exported $PATH with $HOME/bin   ######
 
@@ -30,21 +32,37 @@ fi
 ######   SSH Keys Agent (Priv/Pub Key Pairs)   ######
 
 function ssh-add-keyfile {
+
     if [ -L "$1" ]; then
         KEYFILE=$(readlink -f "$1")
     else
         KEYFILE="$1"
     fi
 
-    ssh-add -l | grep "$KEYFILE" > /dev/null 2>&1
+    if [[ "$KEYFILE" =~ \.priv$ ]]; then PUBFILE="${KEYFILE/priv/pub}";
+    else PUBFILE="${KEYFILE}.pub"; fi
+    KEYNAME=$(cat $PUBFILE | awk '{ print $NF }')
 
-    if [ $? -gt 0 ]; then
-        ssh-add "$KEYFILE"
-    fi
+    ADDED=0
+
+    ssh-add -l | grep "$KEYFILE" > /dev/null 2>&1
+    if [ $? -eq 0 ]; then ADDED=1; fi
+
+    ssh-add -l | grep "$KEYNAME" > /dev/null 2>&1
+    if [ $? -eq 0 ]; then ADDED=1; fi
+
+    if [ $ADDED -eq 0 ]; then ssh-add "$KEYFILE"; fi
 }
 
 if [ -f $HOME/.ssh/id_rsa ]; then
     ssh-add-keyfile $HOME/.ssh/id_rsa
+fi
+
+if [ -d $HOME/.ssh ]; then
+	for KEYFILE in $HOME/.ssh/id_*; do
+	    if [[ "$KEYFILE" =~ id_[a-z0-9]+$ ]];
+		then ssh-add-keyfile $KEYFILE; fi
+	done
 fi
 
 if [ -d $HOME/.auth ]; then
