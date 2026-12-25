@@ -20,7 +20,7 @@ alias egrep='grep -e'
 
 alias mc="mc --nosubshell"
 
-alias sshh="ssh -l root"
+alias sshr="ssh -l root"
 
 ###############################################################################################################################################################
 ######   Exported $PATH with $HOME/bin   ######
