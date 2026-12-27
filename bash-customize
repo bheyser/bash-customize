@@ -18,7 +18,7 @@ alias lsp='ps -aux | grep -Z --label="\"ps -aux\" output line "'
 alias grep='grep -Hn --color'
 alias egrep='grep -e'
 
-alias mc="mc --nosubshell"
+alias mcn="mc --nosubshell"
 
 alias sshr="ssh -l root"
 
